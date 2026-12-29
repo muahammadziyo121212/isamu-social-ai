@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -112,7 +113,7 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     )
 
 
-def main() -> None:
+async def main_async() -> None:
     start_health_server()
     app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
@@ -120,8 +121,26 @@ def main() -> None:
     app.add_handler(CommandHandler("status", status))
     app.add_handler(CommandHandler("admin", admin))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, answer_message))
-    log.info("ISAMU SOCIAL AI bot started")
-    app.run_polling(drop_pending_updates=True)
+
+    await app.initialize()
+    await app.start()
+    if app.updater is None:
+        raise RuntimeError("Telegram updater is not available")
+
+    try:
+        await app.updater.start_polling(drop_pending_updates=True)
+        log.info("ISAMU SOCIAL AI bot started")
+        await asyncio.Event().wait()
+    finally:
+        if app.updater.running:
+            await app.updater.stop()
+        if app.running:
+            await app.stop()
+        await app.shutdown()
+
+
+def main() -> None:
+    asyncio.run(main_async())
 
 
 if __name__ == "__main__":
