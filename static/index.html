@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>ISAMU SOCIAL AI</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090e1b;--panel:#121a2d;--muted:#93a2bd;--line:#25324b;--accent:#7c6cff;--cyan:#48d9e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#27316a 0,transparent 38%),var(--bg);color:#f4f6ff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:720px;margin:auto;padding:24px 18px calc(32px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#7667ff,#36cbe2);display:grid;place-items:center;font-weight:900;font-size:19px;box-shadow:0 8px 30px #6b60ff44}.brand b{display:block;font-size:16px;letter-spacing:.4px}.brand small,.muted{color:var(--muted)}.status{font-size:12px;padding:7px 10px;border:1px solid #28564d;border-radius:99px;color:#83edc5;background:#15362e}
+.hero{padding:30px 0 22px}.eyebrow{color:#9e98ff;font-size:12px;font-weight:700;letter-spacing:1.5px}.hero h1{font-size:clamp(30px,7vw,43px);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);line-height:1.55;margin:0;max-width:520px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.card{background:linear-gradient(145deg,#17223a,#10182a);border:1px solid var(--line);border-radius:19px;padding:17px;min-height:118px}.ico{font-size:22px}.card b{display:block;margin:12px 0 5px}.card small{color:var(--muted);line-height:1.4}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:17px;margin-top:18px}.chathead{display:flex;align-items:center;gap:10px;margin-bottom:14px}.orb{width:35px;height:35px;border-radius:12px;background:#27234f;display:grid;place-items:center}.chathead b{display:block}.chathead small{color:var(--muted)}textarea{width:100%;resize:vertical;min-height:105px;background:#0b1222;border:1px solid #2a3855;border-radius:14px;padding:14px;color:white;font:inherit;outline:none}textarea:focus{border-color:var(--accent)}.send{width:100%;border:0;border-radius:14px;padding:14px;margin-top:10px;background:linear-gradient(100deg,#7667ff,#4a9eea);color:white;font-weight:750;font-size:15px}.send:disabled{opacity:.5}.hint{text-align:center;color:var(--muted);font-size:11px;margin:12px 0 0}.foot{text-align:center;color:#6e7c98;font-size:11px;margin-top:24px}
+@media(min-width:560px){main{padding-top:34px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card{min-height:140px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand"><div class="logo">I</div><div><b>ISAMU SOCIAL AI</b><small>Smart assistant</small></div></div><span class="status">● Online</span></header>
+<section class="hero"><div class="eyebrow">YANGI AVLOD AI YORDAMCHI</div><h1>Salom! Nima<br>qilamiz bugun?</h1><p>G‘oyalarni rejalashtiring, matnlar yozing va sun’iy intellekt bilan suhbatlashing.</p></section>
+<section class="cards">
+<div class="card"><span class="ico">✦</span><b>AI Chat</b><small>Istalgan savolga yordam</small></div>
+<div class="card"><span class="ico">✍️</span><b>Kontent</b><small>Post va matn g‘oyalari</small></div>
+<div class="card"><span class="ico">💡</span><b>G‘oyalar</b><small>Yangi fikrlar topish</small></div>
+<div class="card"><span class="ico">⚡</span><b>Tezkor</b><small>Qulay mini ilova</small></div>
+</section>
+<section class="chat">
+<div class="chathead"><div class="orb">✦</div><div><b>ISAMU AI bilan suhbat</b><small>So‘rovingizni pastga yozing</small></div></div>
+<textarea id="prompt" maxlength="3500" placeholder="Masalan: Menga Instagram post uchun g‘oya ber..."></textarea>
+<button class="send" id="send">Telegram orqali yuborish&nbsp; →</button>
+<p class="hint">Javob Telegram chatiga keladi.</p>
+</section>
+<div class="foot">ISAMU SOCIAL AI · Powered by AI</div>
+</main>
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();tg.setHeaderColor('#090e1b');tg.setBackgroundColor('#090e1b')}
+const input=document.getElementById('prompt'),button=document.getElementById('send');
+button.addEventListener('click',()=>{
+ const message=input.value.trim();
+ if(!message){input.focus();return}
+ if(!tg){alert('Mini App Telegram ichida ochilishi kerak.');return}
+ button.disabled=true;button.textContent='Yuborilmoqda…';
+ tg.sendData(JSON.stringify({message}));
+ setTimeout(()=>{button.disabled=false;button.textContent='Telegram orqali yuborish →'},1200);
+});
+</script>
+</body></html>
