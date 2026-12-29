@@ -3,49 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
-<title>ISAMU SOCIAL AI</title>
+<meta name="theme-color" content="#101010">
+<title>ISAMU SOCIAL AI — Analytics</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#090e1b;--panel:#121a2d;--muted:#93a2bd;--line:#25324b;--accent:#7c6cff;--cyan:#48d9e8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#27316a 0,transparent 38%),var(--bg);color:#f4f6ff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-main{max-width:720px;margin:auto;padding:24px 18px calc(32px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#7667ff,#36cbe2);display:grid;place-items:center;font-weight:900;font-size:19px;box-shadow:0 8px 30px #6b60ff44}.brand b{display:block;font-size:16px;letter-spacing:.4px}.brand small,.muted{color:var(--muted)}.status{font-size:12px;padding:7px 10px;border:1px solid #28564d;border-radius:99px;color:#83edc5;background:#15362e}
-.hero{padding:30px 0 22px}.eyebrow{color:#9e98ff;font-size:12px;font-weight:700;letter-spacing:1.5px}.hero h1{font-size:clamp(30px,7vw,43px);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);line-height:1.55;margin:0;max-width:520px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.card{background:linear-gradient(145deg,#17223a,#10182a);border:1px solid var(--line);border-radius:19px;padding:17px;min-height:118px}.ico{font-size:22px}.card b{display:block;margin:12px 0 5px}.card small{color:var(--muted);line-height:1.4}
-.chat{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:17px;margin-top:18px}.chathead{display:flex;align-items:center;gap:10px;margin-bottom:14px}.orb{width:35px;height:35px;border-radius:12px;background:#27234f;display:grid;place-items:center}.chathead b{display:block}.chathead small{color:var(--muted)}textarea{width:100%;resize:vertical;min-height:105px;background:#0b1222;border:1px solid #2a3855;border-radius:14px;padding:14px;color:white;font:inherit;outline:none}textarea:focus{border-color:var(--accent)}.send{width:100%;border:0;border-radius:14px;padding:14px;margin-top:10px;background:linear-gradient(100deg,#7667ff,#4a9eea);color:white;font-weight:750;font-size:15px}.send:disabled{opacity:.5}.hint{text-align:center;color:var(--muted);font-size:11px;margin:12px 0 0}.foot{text-align:center;color:#6e7c98;font-size:11px;margin-top:24px}
-@media(min-width:560px){main{padding-top:34px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card{min-height:140px}}
+:root{color-scheme:dark;--bg:#101010;--panel:#191919;--panel2:#1d1d1f;--line:#2b2b2e;--muted:#929298;--purple:#a64cf2;--blue:#5598ed;--text:#f5f5f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.shell{min-height:100vh;display:grid;grid-template-columns:76px 1fr}.sidebar{background:#0b0b0c;border-right:1px solid #202023;display:flex;align-items:center;flex-direction:column;padding:16px 0;gap:22px}.brandmark{width:44px;height:44px;border-radius:50%;background:#853de0;display:grid;place-items:center;font-size:25px;font-weight:800;margin-bottom:20px;box-shadow:0 0 25px #853de044}.nav{width:42px;height:42px;border:0;background:transparent;color:#8d8d94;border-radius:13px;font-size:20px;display:grid;place-items:center}.nav.active{background:#24202b;color:#bd79ff}.nav.bottom{margin-top:auto}
+main{padding:0 30px 32px;max-width:1600px;width:100%;margin:auto}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e1e20;margin-bottom:26px}.topname{font-size:18px;font-weight:650;letter-spacing:.1px}.topright{display:flex;align-items:center;gap:18px;color:#aaa}.topright .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#a66b43,#e4b58c);display:grid;place-items:center;color:#24170f;font-weight:800}.topright button{border:0;background:#1a1a1c;color:#aaa;border-radius:10px;padding:9px 12px}
+.dashboard{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(390px,1.15fr);gap:22px}.panel{background:var(--panel);border:1px solid #202023;border-radius:15px;box-shadow:0 8px 28px #0002}.chart-panel{padding:22px 22px 16px;min-height:390px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.panel-head h2{font-size:17px;margin:0;font-weight:650}.subtle{color:var(--muted);font-size:12px}.legend{display:flex;gap:16px;margin-top:8px;color:#a7a7ad;font-size:11px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}.chart{width:100%;height:300px;display:block}.chart text{fill:#85858c;font-size:10px}.chart .gridline{stroke:#303034;stroke-width:1}.chart .axis{stroke:#424247;stroke-width:1}.chart .area{fill:url(#fill)}.chart .line1{stroke:#a64cf2;stroke-width:3;fill:none}.chart .line2{stroke:#5798ef;stroke-width:3;fill:none}.chart circle{stroke:#171719;stroke-width:2}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:18px}.metric{padding:20px;min-height:174px}.metric-top{color:#c0c0c5;font-size:13px;display:flex;justify-content:space-between;gap:8px}.social{display:flex;align-items:center;gap:12px;margin:13px 0 14px;font-size:22px;font-weight:700}.social-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:24px;background:#111}.insta{background:linear-gradient(135deg,#6c42d9,#e84b82,#f2a43a)}.tiktok{color:#fff}.youtube{background:#e21b24}.facebook{background:#1877f2}.linkedin{background:#0a80b9}.numbers{display:flex;justify-content:space-between;gap:12px}.numbers strong{font-size:18px}.numbers span{display:block;color:#a0a0a7;font-size:11px;margin-top:3px}.pink{color:#ef8bb5}.green{color:#82d59c}.purple{color:#c18af3}
+.table-panel{margin-top:22px;padding:20px 22px 14px;overflow:hidden}.table-title{font-size:17px;font-weight:650;margin:0 0 15px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px;text-align:left}th{color:#bcbcc2;font-size:12px;font-weight:500;padding:11px 9px;border-bottom:1px solid #37373b}td{padding:11px 9px;border-bottom:1px solid #303034;color:#e2e2e5;font-size:13px}td:first-child{font-weight:600}.appicon{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#333;margin-right:9px}
+.ai-panel{margin-top:22px;padding:18px 20px}.ai-head{font-weight:650;margin-bottom:12px}.composer{display:flex;gap:10px}.composer input{min-width:0;flex:1;background:#101012;border:1px solid #36363b;color:white;border-radius:10px;padding:13px 14px;font:inherit;outline:none}.composer input:focus{border-color:#9654d4}.send{background:#873ed0;color:#fff;border:0;border-radius:10px;padding:0 18px;font-weight:650}.hint{color:#85858c;font-size:11px;margin:9px 2px 0}.footer{text-align:center;color:#66666d;font-size:11px;padding:22px 0 0}
+@media(max-width:950px){.shell{grid-template-columns:58px 1fr}.sidebar{gap:15px}.brandmark{width:38px;height:38px}.nav{width:38px;height:38px}main{padding:0 18px 26px}.dashboard{grid-template-columns:1fr}.chart-panel{min-height:0}.chart{height:270px}}
+@media(max-width:560px){.shell{display:block}.sidebar{display:none}main{padding:0 12px 22px}.topbar{height:60px;margin-bottom:15px}.topname{font-size:15px}.topright{gap:8px}.topright .avatar{width:32px;height:32px}.dashboard{gap:12px}.chart-panel{padding:16px 12px 10px}.chart{height:220px}.metrics{gap:10px}.metric{padding:13px;min-height:150px}.metric-top{font-size:11px}.social{font-size:16px;gap:8px}.social-icon{width:34px;height:34px;font-size:20px}.numbers strong{font-size:15px}.numbers span{font-size:10px}.table-panel{margin-top:12px;padding:16px 12px}.ai-panel{margin-top:12px;padding:14px}.composer{flex-direction:column}.send{padding:13px}}
 </style>
 </head>
 <body>
+<div class="shell">
+<aside class="sidebar" aria-label="Navigatsiya">
+<div class="brandmark">◎</div>
+<button class="nav" aria-label="Auditoriya">♟</button><button class="nav" aria-label="Kontent">▤</button><button class="nav active" aria-label="Dashboard">⌂</button><button class="nav" aria-label="Sozlamalar">⚙</button><button class="nav" aria-label="Faollik">◷</button><button class="nav bottom" aria-label="Yordam">◈</button><button class="nav" aria-label="Qidiruv">⌕</button>
+</aside>
 <main>
-<header class="top"><div class="brand"><div class="logo">I</div><div><b>ISAMU SOCIAL AI</b><small>Smart assistant</small></div></div><span class="status">● Online</span></header>
-<section class="hero"><div class="eyebrow">YANGI AVLOD AI YORDAMCHI</div><h1>Salom! Nima<br>qilamiz bugun?</h1><p>G‘oyalarni rejalashtiring, matnlar yozing va sun’iy intellekt bilan suhbatlashing.</p></section>
-<section class="cards">
-<div class="card"><span class="ico">✦</span><b>AI Chat</b><small>Istalgan savolga yordam</small></div>
-<div class="card"><span class="ico">✍️</span><b>Kontent</b><small>Post va matn g‘oyalari</small></div>
-<div class="card"><span class="ico">💡</span><b>G‘oyalar</b><small>Yangi fikrlar topish</small></div>
-<div class="card"><span class="ico">⚡</span><b>Tezkor</b><small>Qulay mini ilova</small></div>
+<header class="topbar"><div class="topname">Social Media Analytics</div><div class="topright"><span>◉ &nbsp;Overview</span><button aria-label="Qidirish">⌕</button><span>•••</span><div class="avatar">IA</div></div></header>
+<section class="dashboard">
+<div class="panel chart-panel">
+<div class="panel-head"><h2>Followers Statistics <span class="subtle">⌄</span></h2><span class="subtle">Followers</span></div>
+<svg class="chart" viewBox="0 0 700 300" preserveAspectRatio="none" role="img" aria-label="Obunachilar o'sishi grafigi">
+<defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9d45df" stop-opacity=".35"/><stop offset="1" stop-color="#9d45df" stop-opacity=".02"/></linearGradient></defs>
+<g><path class="gridline" d="M48 22H680M48 78H680M48 134H680M48 190H680M48 246H680"/><path class="axis" d="M48 16V246H680"/></g>
+<g><text x="5" y="25">40K</text><text x="5" y="81">30K</text><text x="5" y="137">20K</text><text x="5" y="193">10K</text><text x="15" y="249">0K</text>
+<text x="52" y="267">Jan 2</text><text x="122" y="267">Feb 4</text><text x="200" y="267">Mar 8</text><text x="278" y="267">Apr 4</text><text x="355" y="267">May 8</text><text x="432" y="267">Jun 4</text><text x="510" y="267">Jul 1</text><text x="588" y="267">Aug 8</text><text x="650" y="267">Sep</text></g>
+<path class="area" d="M48 202 L120 178 L192 160 L264 150 L336 112 L408 96 L480 110 L552 70 L624 48 L670 24 L670 246 L48 246Z"/>
+<path class="line1" d="M48 202 L120 178 L192 160 L264 150 L336 112 L408 96 L480 110 L552 70 L624 48 L670 24"/>
+<path class="line2" d="M48 190 L120 166 L192 154 L264 142 L336 104 L408 90 L480 126 L552 82 L624 54 L670 30"/>
+<g fill="#a64cf2"><circle cx="48" cy="202" r="4"/><circle cx="120" cy="178" r="4"/><circle cx="192" cy="160" r="4"/><circle cx="264" cy="150" r="4"/><circle cx="336" cy="112" r="4"/><circle cx="408" cy="96" r="4"/><circle cx="480" cy="110" r="4"/><circle cx="552" cy="70" r="4"/><circle cx="624" cy="48" r="4"/><circle cx="670" cy="24" r="4"/></g>
+<g fill="#5798ef"><circle cx="48" cy="190" r="4"/><circle cx="120" cy="166" r="4"/><circle cx="192" cy="154" r="4"/><circle cx="264" cy="142" r="4"/><circle cx="336" cy="104" r="4"/><circle cx="408" cy="90" r="4"/><circle cx="480" cy="126" r="4"/><circle cx="552" cy="82" r="4"/><circle cx="624" cy="54" r="4"/><circle cx="670" cy="30" r="4"/></g>
+</svg><div class="legend"><span><i class="dot" style="background:#a64cf2"></i>Followers</span><span><i class="dot" style="background:#5798ef"></i>Following</span><span class="subtle">Demo analytics</span></div>
+</div>
+<div class="metrics">
+<div class="panel metric"><div class="metric-top">Engagement Metrics <b>⋯</b></div><div class="social"><span class="social-icon insta">◎</span>Instagram</div><div class="numbers"><div><strong class="pink">632.4K</strong><span>Reach</span></div><div><strong class="green">4.4%</strong><span>Engagement</span></div></div></div>
+<div class="panel metric"><div class="metric-top">Channel Overview <b>⋯</b></div><div class="social"><span class="social-icon" style="background:#111">♪</span>TikTok</div><div class="numbers"><div><strong class="pink">427.9K</strong><span>Views</span></div><div><strong class="purple">+18.2%</strong><span>Growth</span></div></div></div>
+<div class="panel metric"><div class="metric-top">Video platform <b>⋯</b></div><div class="social"><span class="social-icon tiktok">♪</span><span class="social-icon youtube">▶</span></div><div class="numbers"><div><strong>2,527</strong><span>YouTube views</span></div><div><strong>20.7K</strong><span>Monthly reach</span></div></div></div>
+<div class="panel metric"><div class="metric-top">Community <b>⋯</b></div><div class="social"><span class="social-icon facebook">f</span><span class="social-icon linkedin">in</span></div><div class="numbers"><div><strong>3,485</strong><span>Facebook</span></div><div><strong>1,299</strong><span>LinkedIn</span></div></div></div>
+</div>
 </section>
-<section class="chat">
-<div class="chathead"><div class="orb">✦</div><div><b>ISAMU AI bilan suhbat</b><small>So‘rovingizni pastga yozing</small></div></div>
-<textarea id="prompt" maxlength="3500" placeholder="Masalan: Menga Instagram post uchun g‘oya ber..."></textarea>
-<button class="send" id="send">Telegram orqali yuborish&nbsp; →</button>
-<p class="hint">Javob Telegram chatiga keladi.</p>
-</section>
-<div class="foot">ISAMU SOCIAL AI · Powered by AI</div>
-</main>
+<section class="panel table-panel"><h2 class="table-title">Order Tracking <span class="subtle">ⓘ</span></h2><div class="table-wrap"><table><thead><tr><th>Platform</th><th>Account</th><th>Status</th><th>Posts</th><th>Views</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Growth</th></tr></thead><tbody>
+<tr><td><span class="appicon">◎</span>Instagram</td><td>@isamu.uz</td><td>Active</td><td>13</td><td>13.3K</td><td>2.1K</td><td>125</td><td>83</td><td class="green">+8.4%</td></tr>
+<tr><td><span class="appicon">♪</span>TikTok</td><td>@isamu.social</td><td>Active</td><td>14</td><td>34K</td><td>4.2K</td><td>214</td><td>190</td><td class="green">+12.1%</td></tr>
+<tr><td><span class="appicon">▶</span>YouTube</td><td>ISAMU AI</td><td>Active</td><td>22</td><td>67K</td><td>2.8K</td><td>167</td><td>208</td><td class="green">+6.7%</td></tr>
+<tr><td><span class="appicon">f</span>Facebook</td><td>ISAMU Social</td><td>Active</td><td>13</td><td>16K</td><td>1.2K</td><td>92</td><td>73</td><td class="green">+3.8%</td></tr>
+</tbody></table></div></section>
+<section class="panel ai-panel"><div class="ai-head">✦ ISAMU AI Assistant</div><div class="composer"><input id="prompt" maxlength="3500" placeholder="AI ga topshiriq yozing… masalan: Instagram uchun post g‘oyasi ber"><button class="send" id="send">Yuborish ↗</button></div><div class="hint">So‘rovingiz Telegram chatiga yuboriladi. Yuqoridagi statistika hozircha namuna ma’lumotlaridir.</div></section>
+<div class="footer">ISAMU SOCIAL AI · Powered by AI</div>
+</main></div>
 <script>
 const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();tg.setHeaderColor('#090e1b');tg.setBackgroundColor('#090e1b')}
-const input=document.getElementById('prompt'),button=document.getElementById('send');
-button.addEventListener('click',()=>{
- const message=input.value.trim();
- if(!message){input.focus();return}
- if(!tg){alert('Mini App Telegram ichida ochilishi kerak.');return}
- button.disabled=true;button.textContent='Yuborilmoqda…';
- tg.sendData(JSON.stringify({message}));
- setTimeout(()=>{button.disabled=false;button.textContent='Telegram orqali yuborish →'},1200);
-});
+if(tg){tg.ready();tg.expand();tg.setHeaderColor('#101010');tg.setBackgroundColor('#101010')}
+const input=document.getElementById('prompt'),send=document.getElementById('send');
+send.addEventListener('click',()=>{const message=input.value.trim();if(!message)return;if(!tg){alert('Mini Appni Telegram ichida oching.');return}send.disabled=true;send.textContent='Yuborilmoqda…';tg.sendData(JSON.stringify({message}));setTimeout(()=>{send.disabled=false;send.textContent='Yuborish ↗'},1200)});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send.click()}});
 </script>
 </body></html>
