@@ -28,7 +28,7 @@ label{display:block;color:#c9c5d1;font-size:13px;margin:14px 0 7px}input,textare
 <button class="tile" data-go="post"><span class="emoji">🎬</span><b>Reels tayyorlash</b><small>Video va caption</small></button>
 <button class="tile" data-go="post"><span class="emoji">◉</span><b>Story tayyorlash</b><small>Story uchun media</small></button>
 <button class="tile" data-go="social"><span class="emoji">🔗</span><b>Akkauntlar</b><small>Platformalarni boshqarish</small></button>
-<button class="tile" data-go="connect"><span class="emoji">🔌</span><b>Connect</b><small>Instagram va Telegram ulash</small></button>
+<button class="tile" data-go="instagram"><span class="emoji">📸</span><b>Instagram Studio</b><small>Post, Reels, Stories va DM</small></button><button class="tile" data-go="telegram"><span class="emoji">✈️</span><b>Telegram Studio</b><small>Chat, kanallar va AI javob</small></button>
 <button class="tile" data-go="settings"><span class="emoji">🔑</span><b>API sozlamalari</b><small>AI kalitini kiritish</small></button>
 </div>
 <div class="card"><h2>ISAMU AI tayyor</h2><div class="muted">AI ishlashi uchun Sozlamalar bo‘limida API key kiriting. Kalit ushbu sahifada xotirada saqlanadi va serverga faqat AI so‘rovi yuborilganda jo‘natiladi.</div></div>
@@ -45,7 +45,7 @@ const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();tg.setHeaderColo
 let apiKey='';
 function showPage(page){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!==page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.go;if(p==='instagram'||p==='telegram'){location.href='/'+p;return}showPage(p)}));
 document.getElementById('savekey').onclick=()=>{apiKey=document.getElementById('apikey').value.trim();document.getElementById('keystatus').textContent=apiKey?'API key shu sessiya uchun saqlandi.':'Avval API key kiriting.';};
 document.getElementById('clearKey').onclick=()=>{apiKey='';document.getElementById('apikey').value='';document.getElementById('keystatus').textContent='Kalit tozalandi.'};
 document.getElementById('media').onchange=e=>{const f=e.target.files[0],im=document.getElementById('imgprev'),v=document.getElementById('vidprev');im.style.display='none';v.style.display='none';if(!f)return;const u=URL.createObjectURL(f);if(f.type.startsWith('image/')){im.src=u;im.style.display='block'}else if(f.type.startsWith('video/')){v.src=u;v.style.display='block'}};

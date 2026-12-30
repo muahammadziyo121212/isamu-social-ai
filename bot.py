@@ -65,6 +65,18 @@ class HealthHandler(BaseHTTPRequestHandler):
                 self._send(200, connect_file.read_bytes(), "text/html; charset=utf-8")
             except OSError:
                 self._send(503, {"error": "Ulanishlar sahifasi topilmadi"})
+        elif self.path in ("/instagram", "/instagram/"):
+            try:
+                studio_file = Path(__file__).parent / "static" / "instagram_studio.html"
+                self._send(200, studio_file.read_bytes(), "text/html; charset=utf-8")
+            except OSError:
+                self._send(503, {"error": "Instagram Studio sahifasi topilmadi"})
+        elif self.path in ("/telegram", "/telegram/"):
+            try:
+                studio_file = Path(__file__).parent / "static" / "telegram_studio.html"
+                self._send(200, studio_file.read_bytes(), "text/html; charset=utf-8")
+            except OSError:
+                self._send(503, {"error": "Telegram Studio sahifasi topilmadi"})
         else:
             self._send(404, {"error": "Not found"})
 
