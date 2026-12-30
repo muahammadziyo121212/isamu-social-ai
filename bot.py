@@ -81,6 +81,21 @@ class HealthHandler(BaseHTTPRequestHandler):
             self._send(404, {"error": "Not found"})
 
     def do_POST(self):
+        if self.path == "/api/telegram/connect/start":
+            try:
+                length = min(int(self.headers.get("Content-Length", "0")), 10000)
+                data = json.loads(self.rfile.read(length).decode("utf-8"))
+                api_id = str(data.get("api_id", "")).strip()
+                api_hash = str(data.get("api_hash", "")).strip()
+                phone = str(data.get("phone", "")).strip()
+                if not api_id.isdigit() or len(api_hash) < 20 or not phone.startswith("+"):
+                    self._send(400, {"error": "API ID, API Hash yoki telefon raqami formati noto‘g‘ri."})
+                    return
+                # Do not persist or log credentials; full MTProto login is not configured yet.
+                self._send(501, {"message": "Forma serverga yetib keldi, lekin haqiqiy Telegram login hali yoqilmagan. OTP/2FA va shifrlangan sessiya saqlash qo‘shilgach akkaunt ulanadi. Maxfiy ma’lumotlar saqlanmadi."})
+            except Exception:
+                self._send(400, {"error": "So‘rovni o‘qib bo‘lmadi."})
+            return
         if self.path != "/api/ai":
             self._send(404, {"error": "Not found"})
             return
