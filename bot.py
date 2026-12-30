@@ -59,6 +59,12 @@ class HealthHandler(BaseHTTPRequestHandler):
                 self._send(200, dm_file.read_bytes(), "text/html; charset=utf-8")
             except OSError:
                 self._send(503, {"error": "DM Auto Reply sahifasi topilmadi"})
+        elif self.path in ("/connect", "/connect/"):
+            try:
+                connect_file = Path(__file__).parent / "static" / "connections.html"
+                self._send(200, connect_file.read_bytes(), "text/html; charset=utf-8")
+            except OSError:
+                self._send(503, {"error": "Ulanishlar sahifasi topilmadi"})
         else:
             self._send(404, {"error": "Not found"})
 

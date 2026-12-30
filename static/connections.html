@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101014"><title>ISAMU SOCIAL AI — Ulanishlar</title>
+<style>
+:root{color-scheme:dark;--bg:#101014;--panel:#1b1a23;--line:#34313e;--muted:#aaa6b5;--accent:#a855f7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#39204e 0,transparent 38%),var(--bg);color:#f7f5fa;font:15px Inter,system-ui,sans-serif}.app{max-width:760px;margin:auto;padding:22px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.brand{font-weight:850}.tag{font-size:11px;color:#e9d5ff;background:#321b43;padding:6px 10px;border-radius:20px}h1{font-size:29px;margin:0 0 8px}.sub,.muted{color:var(--muted);line-height:1.5}.card{background:linear-gradient(145deg,#1c1b24,#17171d);border:1px solid var(--line);border-radius:19px;padding:18px;margin:16px 0}.card h2{font-size:18px;margin:0 0 8px}.platform{display:flex;align-items:center;gap:10px}.emoji{font-size:25px}label{display:block;color:#d4d0dc;font-size:13px;margin:14px 0 7px}input{width:100%;background:#101015;border:1px solid #393542;color:white;border-radius:12px;padding:13px;font:inherit}button{border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(100deg,#9333ea,#db2777);color:#fff;font-weight:750;cursor:pointer;margin-top:14px}.secondary{background:#292632;border:1px solid #423b4d}.hint{font-size:12px;color:#a7a1b0;margin-top:9px}.warning{background:#302719;border:1px solid #6c4b25;color:#f4d7a8;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}.status{font-size:13px;color:#d8b4fe;margin-top:10px;min-height:18px}.actions{display:flex;gap:8px;flex-wrap:wrap}a{color:#d8b4fe}
+</style></head><body><main class="app"><header class="top"><div class="brand">✦ ISAMU SOCIAL AI</div><span class="tag">ACCOUNT CENTER</span></header>
+<h1>Akkauntlarni ulash</h1><p class="sub">Instagram va Telegram uchun kerakli API ma’lumotlari. Maxfiy kalitlarni GitHub kodiga joylamang.</p>
+<section class="card"><div class="platform"><span class="emoji">📸</span><h2>Instagram Professional</h2></div><p class="muted">Instagram Business yoki Creator akkaunti, Meta Graph API ruxsatlari va webhook talab qilinadi.</p>
+<label for="igToken">Meta / Instagram Access Token</label><input id="igToken" type="password" autocomplete="off" placeholder="Access token" />
+<label for="igId">Instagram Account ID (IG User ID)</label><input id="igId" inputmode="numeric" placeholder="Masalan: 1784…" />
+<label for="pageId">Facebook Page ID</label><input id="pageId" inputmode="numeric" placeholder="Facebook Page ID" />
+<p class="hint">Instagram akkaunt ID va Facebook Page ID — ikki xil ID. Tokenni Meta for Developers orqali olasiz. Shaxsiy Instagram akkauntiga Graph API DM funksiyalari odatda qo‘llanmaydi.</p>
+<div class="actions"><button class="secondary" id="igCopy">Instagram sozlamalarini nusxalash</button></div><div class="status" id="igStatus" aria-live="polite"></div></section>
+<section class="card"><div class="platform"><span class="emoji">✈️</span><h2>Telegram Bot</h2></div><p class="muted">Bot tokeni orqali botni aniqlash va keyin webhook yoki polling bilan xabarlarni qabul qilish mumkin.</p>
+<label for="tgToken">Telegram Bot Token</label><input id="tgToken" type="password" autocomplete="off" placeholder="BotFather bergan token" />
+<label for="tgId">Telegram Bot ID (ixtiyoriy)</label><input id="tgId" inputmode="numeric" placeholder="Bot ID — token ichidagi raqamli qism" />
+<div class="actions"><button class="secondary" id="tgCopy">Telegram sozlamalarini nusxalash</button></div><div class="status" id="tgStatus" aria-live="polite"></div></section>
+<div class="warning">Muhim: bu sahifa hozircha ulanish ma’lumotlarini tayyorlash oynasi. Bu yerga kiritilgan tokenlar serverga yuborilmaydi va saqlanmaydi. Haqiqiy DM auto-reply uchun Render Environment’da maxfiy qiymatlarni sozlash, Meta webhook endpointi va ruxsatlarni sozlash kerak. Tokenlarni chatga yoki GitHub’ga yubormang.</div>
+<div class="actions"><button class="secondary" onclick="location.href='/app'">← Asosiy ilovaga qaytish</button><button class="secondary" onclick="location.href='/dm'">DM Auto Reply</button></div>
+</main><script>
+const $=id=>document.getElementById(id);function copy(text,status){if(!text.trim()){status.textContent='Avval kerakli maydonlarni to‘ldiring.';return}if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>status.textContent='Nusxalandi. Tokenni xavfsiz joyda saqlang.').catch(()=>status.textContent='Nusxalash imkoni bo‘lmadi.')}else status.textContent='Brauzer nusxalashni qo‘llamaydi.'}
+$('igCopy').onclick=()=>copy('IG_ACCESS_TOKEN='+$('igToken').value.trim()+'
+IG_USER_ID='+$('igId').value.trim()+'
+FACEBOOK_PAGE_ID='+$('pageId').value.trim(),$('igStatus'));
+$('tgCopy').onclick=()=>copy('BOT_TOKEN='+$('tgToken').value.trim()+'
+TELEGRAM_BOT_ID='+$('tgId').value.trim(),$('tgStatus'));
+</script></body></html>
