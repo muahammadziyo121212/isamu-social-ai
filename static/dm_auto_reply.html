@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISAMU SOCIAL AI — DM Auto Reply</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--muted:#9ba8c4;--line:#293550;--accent:#8b7cff;--good:#37c996}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#292052 0,transparent 35%),var(--bg);color:#f5f7ff;font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+main{width:min(940px,100%);margin:auto;padding:28px 18px 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{font-weight:800;letter-spacing:.08em}.pill{border:1px solid #345c54;color:#8ce8c5;background:#12352d;padding:5px 10px;border-radius:99px;font-size:12px}
+h1{font-size:clamp(27px,5vw,40px);line-height:1.12;margin:8px 0}.sub{color:var(--muted);max-width:650px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:linear-gradient(160deg,#18223a,#11192b);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 40px #0002}.wide{grid-column:1/-1}h2{font-size:17px;margin:0 0 15px}label{display:block;color:#c7d0e4;font-size:13px;margin:13px 0 6px}
+input,select,textarea{width:100%;border:1px solid #34415e;background:#0d1527;color:#f5f7ff;border-radius:10px;padding:11px 12px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}textarea{min-height:92px;resize:vertical}.hint{font-size:12px;color:var(--muted);margin-top:6px}
+button{border:0;border-radius:11px;padding:11px 16px;background:var(--accent);color:white;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#26334f}button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}.answer{white-space:pre-wrap;background:#0b1425;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:90px;margin-top:12px}
+.notice{border-left:3px solid #e7b45c;padding:10px 13px;background:#2b2418;color:#f0d8ad;border-radius:7px;font-size:13px;margin-top:16px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div class="brand">✦ ISAMU SOCIAL AI</div><span class="pill">DM AUTO REPLY STUDIO</span></div>
+<h1>DM javoblarini AI bilan tayyorlang</h1>
+<p class="sub">Sahifangiz uslubini sozlang, mijoz xabarini sinab ko‘ring va AI javobini tekshiring.</p>
+<div class="grid">
+<section class="panel">
+<h2>AI sozlamalari</h2>
+<label for="apiKey">OpenAI API key</label>
+<input id="apiKey" type="password" placeholder="sk-..." autocomplete="off">
+<div class="hint">Kalit faqat ushbu sinov so‘rovida yuboriladi; sahifada saqlanmaydi.</div>
+<label for="style">Javob uslubi</label>
+<select id="style"><option value="friendly">Samimiy va do‘stona</option><option value="professional">Professional</option><option value="short">Qisqa va aniq</option><option value="sales">Savdo / mijozlarga xizmat</option></select>
+<label for="language">Javob tili</label>
+<select id="language"><option value="auto">Mijoz yozgan tilida</option><option value="uz">O‘zbekcha</option><option value="ru">Ruscha</option><option value="en">Inglizcha</option></select>
+</section>
+<section class="panel">
+<h2>Sahifa ma’lumotlari</h2>
+<label for="business">Biznes yoki sahifa haqida</label>
+<textarea id="business" placeholder="Masalan: mahsulotlar, narxlar, ish vaqti, yetkazib berish..."></textarea>
+<label for="rules">AI qoidalari</label>
+<textarea id="rules" placeholder="Masalan: bilmagan narxni to‘qib chiqarmasin, kerak bo‘lsa operatorga yo‘naltirsin."></textarea>
+<div class="actions"><button class="secondary" id="save">Sozlamalarni saqlash</button></div>
+<div class="status" id="saveStatus" aria-live="polite"></div>
+</section>
+<section class="panel wide">
+<h2>DM javobini sinash</h2>
+<label for="dm">Mijoz xabari</label>
+<textarea id="dm" placeholder="Salom, mahsulotingiz qancha turadi?"></textarea>
+<div class="actions"><button id="test">AI javobini yaratish</button><button class="secondary" id="clear">Tozalash</button></div>
+<div class="status" id="status" aria-live="polite"></div>
+<div class="answer" id="answer">AI javobi shu yerda ko‘rinadi.</div>
+<div class="notice">Eslatma: bu sahifa hozircha DM javobini sinash uchun. Instagram’dan xabarlarni avtomatik olish va javob yuborish uchun Meta rasmiy API, ruxsatlar va webhook alohida ulanishi kerak.</div>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('save').addEventListener('click',()=>{$('saveStatus').textContent='Sozlamalar ushbu sahifa ochiq turgan vaqt uchun qo‘llanadi. API key saqlanmadi.'});
+$('clear').addEventListener('click',()=>{$('dm').value='';$('answer').textContent='AI javobi shu yerda ko‘rinadi.';$('status').textContent=''});
+$('test').addEventListener('click',async()=>{
+ const key=$('apiKey').value.trim(),message=$('dm').value.trim();
+ if(!key){$('status').textContent='OpenAI API key kiriting.';return}
+ if(!message){$('status').textContent='Avval mijoz xabarini yozing.';return}
+ const prompt=[
+  'You are ISAMU SOCIAL AI, a helpful customer DM reply assistant.',
+  'Reply style: '+$('style').selectedOptions[0].text,
+  'Reply language: '+$('language').value,
+  'Business/page information: '+$('business').value,
+  'Rules: '+$('rules').value,
+  'Customer message: '+message,
+  'Write only the suggested reply. Do not invent prices, policies, or facts not provided. Ask a brief clarification if needed.'
+ ].join('\n\n');
+ $('test').disabled=true;$('status').textContent='AI javobi tayyorlanmoqda...';$('answer').textContent='';
+ try{
+  const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,api_key:key})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'So‘rov bajarilmadi');
+  $('answer').textContent=data.answer||'Javob qaytmadi.';$('status').textContent='Tayyor.';
+ }catch(error){$('status').textContent='Xatolik: '+error.message;$('answer').textContent='API key yoki server sozlamalarini tekshiring.'}
+ finally{$('test').disabled=false}
+});
+</script>
+</body>
+</html>
