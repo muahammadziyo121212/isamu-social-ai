@@ -53,6 +53,12 @@ class HealthHandler(BaseHTTPRequestHandler):
                 self._send(200, APP_FILE.read_bytes(), "text/html; charset=utf-8")
             except OSError:
                 self._send(503, {"error": "Mini App fayli topilmadi"})
+        elif self.path in ("/dm", "/dm/", "/dm_auto_reply.html"):
+            try:
+                dm_file = Path(__file__).parent / "static" / "dm_auto_reply.html"
+                self._send(200, dm_file.read_bytes(), "text/html; charset=utf-8")
+            except OSError:
+                self._send(503, {"error": "DM Auto Reply sahifasi topilmadi"})
         else:
             self._send(404, {"error": "Not found"})
 
