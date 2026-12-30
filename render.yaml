@@ -1,15 +1,9 @@
 services:
-  - type: worker
+  - type: web
     name: isamu-social-ai
     runtime: python
     buildCommand: pip install -r requirements.txt
     startCommand: python bot.py
-    envVars:
-      - key: BOT_TOKEN
-        sync: false
-      - key: ADMIN_ID
-        sync: false
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: AI_MODEL
-        value: gpt-4.1-mini
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true

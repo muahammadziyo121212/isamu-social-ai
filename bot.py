@@ -3,182 +3,243 @@ import json
 import logging
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from threading import Thread
 
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update, WebAppInfo
-from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
+from openai import AsyncOpenAI
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, filters
 
-logging.basicConfig(format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-                    level=os.getenv("LOG_LEVEL", "INFO"))
-log = logging.getLogger("isamu-social-ai")
-BOT_TOKEN = os.getenv("BOT_TOKEN")
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+log = logging.getLogger("isamu-kimi-bot")
+
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
-AI_MODEL = os.getenv("AI_MODEL", "gpt-4.1-mini")
+KIMI_API_KEY = os.getenv("KIMI_API_KEY", "")
+KIMI_BASE_URL = os.getenv("KIMI_BASE_URL", "https://api.moonshot.ai/v1")
+DEFAULT_MODEL = os.getenv("KIMI_MODEL", "kimi-k2.5")
 PORT = int(os.getenv("PORT", "10000"))
-WEBAPP_URL = os.getenv("WEBAPP_URL", "https://isamu-social-ai.onrender.com/app")
-APP_FILE = Path(__file__).parent / "static" / "index.html"
 
 if not BOT_TOKEN:
     raise RuntimeError("BOT_TOKEN environment variable is required")
 
-async def generate_ai(prompt: str, api_key: str) -> str:
-    from openai import AsyncOpenAI
-    client = AsyncOpenAI(api_key=api_key)
-    response = await client.responses.create(
-        model=AI_MODEL,
-        instructions=("You are ISAMU SOCIAL AI, a concise social-media content assistant. "
-                       "Reply in the same language as the user. Never claim to publish content "
-                       "or perform external actions unless an integration confirms it."),
-        input=prompt,
-        max_output_tokens=700,
+state = {
+    "ai_enabled": True,
+    "auto_reply": True,
+    "model": DEFAULT_MODEL,
+    "style": "friendly",
+    "history": {},
+}
+
+STYLES = {
+    "friendly": "Do‘stona, tabiiy va qisqa javob ber.",
+    "concise": "Juda qisqa va aniq javob ber.",
+    "detailed": "Batafsil, tushunarli va tartibli javob ber.",
+}
+MODELS = ["kimi-k2.5", "kimi-k2-turbo-preview", "kimi-k2-thinking"]
+
+
+def is_admin(update: Update) -> bool:
+    user = update.effective_user
+    return bool(user and ADMIN_ID and user.id == ADMIN_ID)
+
+
+def main_keyboard() -> InlineKeyboardMarkup:
+    ai = "🟢 AI: YOQILGAN" if state["ai_enabled"] else "🔴 AI: O‘CHIQ"
+    auto = "🟢 Auto-javob: YOQILGAN" if state["auto_reply"] else "⚪ Auto-javob: O‘CHIQ"
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton(ai, callback_data="toggle_ai")],
+        [InlineKeyboardButton(auto, callback_data="toggle_auto")],
+        [InlineKeyboardButton("🧠 Model: " + state["model"], callback_data="models")],
+        [InlineKeyboardButton("✍️ Javob uslubi: " + state["style"], callback_data="style")],
+        [InlineKeyboardButton("🧹 Suhbat xotirasini tozalash", callback_data="clear_memory")],
+        [InlineKeyboardButton("📊 Holat", callback_data="status")],
+    ])
+
+
+def settings_text() -> str:
+    key_state = "✅ sozlangan" if KIMI_API_KEY else "❌ KIMI_API_KEY kiritilmagan"
+    return (
+        "⚙️ ISAMU KIMI — SOZLAMALAR\n\n"
+        f"AI: {'Yoqilgan' if state['ai_enabled'] else 'O‘chiq'}\n"
+        f"Auto-javob: {'Yoqilgan' if state['auto_reply'] else 'O‘chiq'}\n"
+        f"Model: {state['model']}\n"
+        f"Uslub: {state['style']}\n"
+        f"Kimi API: {key_state}\n\n"
+        "Pastdagi tugmalar orqali boshqar."
     )
-    return response.output_text.strip()
 
-class HealthHandler(BaseHTTPRequestHandler):
-    def _send(self, status, payload, content_type="application/json; charset=utf-8"):
-        body = payload if isinstance(payload, bytes) else json.dumps(payload, ensure_ascii=False).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(body)
-
-    def do_GET(self):
-        if self.path in ("/", "/health"):
-            self._send(200, b"ISAMU SOCIAL AI is running", "text/plain; charset=utf-8")
-        elif self.path in ("/app", "/app/"):
-            try:
-                self._send(200, APP_FILE.read_bytes(), "text/html; charset=utf-8")
-            except OSError:
-                self._send(503, {"error": "Mini App fayli topilmadi"})
-        elif self.path in ("/dm", "/dm/", "/dm_auto_reply.html"):
-            try:
-                dm_file = Path(__file__).parent / "static" / "dm_auto_reply.html"
-                self._send(200, dm_file.read_bytes(), "text/html; charset=utf-8")
-            except OSError:
-                self._send(503, {"error": "DM Auto Reply sahifasi topilmadi"})
-        elif self.path in ("/connect", "/connect/"):
-            try:
-                connect_file = Path(__file__).parent / "static" / "connections.html"
-                self._send(200, connect_file.read_bytes(), "text/html; charset=utf-8")
-            except OSError:
-                self._send(503, {"error": "Ulanishlar sahifasi topilmadi"})
-        elif self.path in ("/instagram", "/instagram/"):
-            try:
-                studio_file = Path(__file__).parent / "static" / "instagram_studio.html"
-                self._send(200, studio_file.read_bytes(), "text/html; charset=utf-8")
-            except OSError:
-                self._send(503, {"error": "Instagram Studio sahifasi topilmadi"})
-        elif self.path in ("/telegram", "/telegram/"):
-            try:
-                studio_file = Path(__file__).parent / "static" / "telegram_studio.html"
-                self._send(200, studio_file.read_bytes(), "text/html; charset=utf-8")
-            except OSError:
-                self._send(503, {"error": "Telegram Studio sahifasi topilmadi"})
-        else:
-            self._send(404, {"error": "Not found"})
-
-    def do_POST(self):
-        if self.path == "/api/telegram/connect/start":
-            try:
-                length = min(int(self.headers.get("Content-Length", "0")), 10000)
-                data = json.loads(self.rfile.read(length).decode("utf-8"))
-                api_id = str(data.get("api_id", "")).strip()
-                api_hash = str(data.get("api_hash", "")).strip()
-                phone = str(data.get("phone", "")).strip()
-                if not api_id.isdigit() or len(api_hash) < 20 or not phone.startswith("+"):
-                    self._send(400, {"error": "API ID, API Hash yoki telefon raqami formati noto‘g‘ri."})
-                    return
-                # Do not persist or log credentials; full MTProto login is not configured yet.
-                self._send(501, {"message": "Forma serverga yetib keldi, lekin haqiqiy Telegram login hali yoqilmagan. OTP/2FA va shifrlangan sessiya saqlash qo‘shilgach akkaunt ulanadi. Maxfiy ma’lumotlar saqlanmadi."})
-            except Exception:
-                self._send(400, {"error": "So‘rovni o‘qib bo‘lmadi."})
-            return
-        if self.path != "/api/ai":
-            self._send(404, {"error": "Not found"})
-            return
-        try:
-            length = min(int(self.headers.get("Content-Length", "0")), 20000)
-            data = json.loads(self.rfile.read(length).decode("utf-8"))
-            prompt = str(data.get("prompt", "")).strip()
-            key = str(data.get("api_key", "")).strip()
-            if not prompt or len(prompt) > 6000:
-                self._send(400, {"error": "Xabar bo‘sh yoki juda uzun."})
-                return
-            if not key:
-                self._send(400, {"error": "API key kiriting."})
-                return
-            answer = asyncio.run(generate_ai(prompt, key))
-            self._send(200, {"answer": answer})
-        except Exception:
-            log.exception("AI request failed")
-            self._send(502, {"error": "AI so‘rovi bajarilmadi. API key yoki model sozlamasini tekshiring."})
-
-    def log_message(self, fmt, *args):
-        # Avoid logging request bodies or credentials.
-        log.info("%s - %s", self.address_string(), fmt % args)
-
-def start_http_server():
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), HealthHandler)
-    Thread(target=server.serve_forever, daemon=True).start()
-    log.info("HTTP server listening on port %s", PORT)
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    user = update.effective_user
-    name = user.first_name if user else "do‘st"
-    keyboard = InlineKeyboardMarkup([[InlineKeyboardButton(
-        "✦ ISAMU Web Appni ochish", web_app=WebAppInfo(url=WEBAPP_URL))]])
     await update.effective_message.reply_text(
-        f"Salom, {name}! ✨\n\nISAMU SOCIAL AI boshqaruv paneliga xush kelibsiz.",
-        reply_markup=keyboard)
+        "Salom! Men ISAMU Kimi AI botman. 🤖\n"
+        "Kimi AI bilan suhbatlashishing va sozlamalarni shu bot ichida boshqarishing mumkin.",
+        reply_markup=main_keyboard(),
+    )
+
+
+async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update):
+        await update.effective_message.reply_text("Sozlamalar faqat bot egasi uchun.")
+        return
+    await update.effective_message.reply_text(settings_text(), reply_markup=main_keyboard())
+
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.effective_message.reply_text(
-        "ISAMU SOCIAL AI\n\n/Web App — ilovani ochish\n/start — botni boshlash\n"
-        "AI chat uchun Mini App ichida API key kiriting.")
+        "/start — bosh menyu\n/settings — sozlamalar\n/status — holat\n"
+        "/ask savol — AI dan so‘rash\n/clear — suhbat xotirasini tozalash\n\n"
+        "Auto-javob yoqilganida botga yuborilgan oddiy xabarlarga Kimi javob beradi."
+    )
+
 
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.effective_message.reply_text("Bot faol. Mini App ichida AI API key bilan ishlaydi.")
+    await update.effective_message.reply_text(settings_text())
 
-async def answer_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if update.effective_message and update.effective_message.text:
-        await update.effective_message.reply_text(
-            "AI chat va post vositalari uchun pastdagi Web App tugmasini bosing.")
 
-async def web_app_data(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    # The Mini App handles AI requests directly through the HTTPS backend endpoint.
-    await update.effective_message.reply_text("Xabar qabul qilindi. AI chatni Mini App ichida davom ettiring.")
+async def clear(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat_id = update.effective_chat.id
+    state["history"].pop(chat_id, None)
+    await update.effective_message.reply_text("🧹 Shu suhbat xotirasi tozalandi.")
 
-async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    uid = update.effective_user.id if update.effective_user else 0
-    if not ADMIN_ID or uid != ADMIN_ID:
-        await update.effective_message.reply_text("Bu buyruq faqat admin uchun.")
+
+async def ask(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    prompt = " ".join(context.args).strip()
+    if not prompt:
+        await update.effective_message.reply_text("Foydalanish: /ask savolingiz")
         return
-    await update.effective_message.reply_text("ISAMU SOCIAL AI admin paneli: bot faol.")
+    await answer_with_kimi(update, prompt)
+
+
+async def answer_with_kimi(update: Update, prompt: str):
+    if not state["ai_enabled"]:
+        await update.effective_message.reply_text("AI hozir o‘chiq. /settings orqali yoqish mumkin.")
+        return
+    if not KIMI_API_KEY:
+        await update.effective_message.reply_text(
+            "Kimi API kaliti hali sozlanmagan. Render → Environment bo‘limiga KIMI_API_KEY qo‘sh."
+        )
+        return
+
+    chat_id = update.effective_chat.id
+    history = state["history"].setdefault(chat_id, [])
+    messages = [
+        {"role": "system", "content": (
+            "Sen ISAMU nomli foydali Telegram AI yordamchisisan. "
+            "Foydalanuvchi qaysi tilda yozsa, shu tilda javob ber. "
+            + STYLES[state["style"]]
+        )},
+        *history[-12:],
+        {"role": "user", "content": prompt},
+    ]
+    try:
+        client = AsyncOpenAI(api_key=KIMI_API_KEY, base_url=KIMI_BASE_URL)
+        result = await client.chat.completions.create(
+            model=state["model"],
+            messages=messages,
+            temperature=0.7,
+            max_tokens=1800,
+        )
+        reply = result.choices[0].message.content or "Javob bo‘sh qaytdi."
+        history.extend([
+            {"role": "user", "content": prompt},
+            {"role": "assistant", "content": reply},
+        ])
+        state["history"][chat_id] = history[-16:]
+        await update.effective_message.reply_text(reply[:4000])
+    except Exception:
+        log.exception("Kimi request failed")
+        await update.effective_message.reply_text(
+            "Kimi so‘rovi bajarilmadi. API kaliti, model nomi va limitlarni tekshir."
+        )
+
+
+async def text_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = update.effective_message
+    if not message or not message.text:
+        return
+    if not state["auto_reply"]:
+        await message.reply_text("Auto-javob o‘chiq. Savol berish uchun /ask matn yoz.")
+        return
+    await answer_with_kimi(update, message.text)
+
+
+async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+    if not is_admin(update):
+        await query.edit_message_text("Bu sozlamalarni faqat bot egasi boshqara oladi.")
+        return
+
+    data = query.data
+    if data == "toggle_ai":
+        state["ai_enabled"] = not state["ai_enabled"]
+    elif data == "toggle_auto":
+        state["auto_reply"] = not state["auto_reply"]
+    elif data == "models":
+        buttons = [[InlineKeyboardButton(m, callback_data="model:" + m)] for m in MODELS]
+        buttons.append([InlineKeyboardButton("⬅️ Orqaga", callback_data="back")])
+        await query.edit_message_text("Kimi modelini tanla:", reply_markup=InlineKeyboardMarkup(buttons))
+        return
+    elif data.startswith("model:"):
+        state["model"] = data.split(":", 1)[1]
+    elif data == "style":
+        order = list(STYLES)
+        state["style"] = order[(order.index(state["style"]) + 1) % len(order)]
+    elif data == "clear_memory":
+        state["history"].clear()
+    elif data == "status":
+        await query.edit_message_text(settings_text(), reply_markup=main_keyboard())
+        return
+    elif data == "back":
+        pass
+
+    await query.edit_message_text(settings_text(), reply_markup=main_keyboard())
+
+
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path not in ("/", "/health"):
+            self.send_response(404)
+            self.end_headers()
+            return
+        body = b"ISAMU Kimi Telegram bot is running"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, fmt, *args):
+        return
+
+
+def start_health_server():
+    server = ThreadingHTTPServer(("0.0.0.0", PORT), HealthHandler)
+    Thread(target=server.serve_forever, daemon=True).start()
+
 
 async def main():
-    start_http_server()
+    start_health_server()
     app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("settings", settings))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("status", status))
-    app.add_handler(CommandHandler("admin", admin))
-    app.add_handler(MessageHandler(filters.StatusUpdate.WEB_APP_DATA, web_app_data))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, answer_message))
+    app.add_handler(CommandHandler("clear", clear))
+    app.add_handler(CommandHandler("ask", ask))
+    app.add_handler(CallbackQueryHandler(callbacks))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_message))
+    log.info("ISAMU Kimi Telegram bot started")
     await app.initialize()
     await app.start()
-    if app.updater is None:
-        raise RuntimeError("Telegram updater is unavailable")
     await app.updater.start_polling(drop_pending_updates=True)
-    log.info("ISAMU SOCIAL AI bot started")
     try:
         await asyncio.Event().wait()
     finally:
         await app.updater.stop()
         await app.stop()
         await app.shutdown()
+
 
 if __name__ == "__main__":
     asyncio.run(main())
